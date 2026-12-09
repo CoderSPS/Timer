@@ -1,0 +1,102 @@
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    min-height: 100vh;
+    background: #0C0A09;
+    color: #ffffff;
+    font-family: "JetBrains Mono", monospace;
+}
+
+/* NAVBAR */
+
+.nav {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    padding: 1rem 2rem;
+}
+
+.nav-list {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    list-style: none;
+}
+
+.logo {
+    margin-right: auto;
+}
+
+.logo a {
+    color: #ffffff;
+    text-decoration: none;
+    font-size: 1.1rem;
+}
+
+button {
+    background: transparent;
+    border: none;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+/* White inline SVG icons */
+
+.nav svg,
+.nav svg path {
+    fill: currentColor;
+}
+
+.nav button {
+    color: white;
+}
+
+/* White Base64 SVG images */
+
+.nav img {
+    width: 25px;
+    height: 25px;
+    filter: brightness(0) invert(1);
+}
+
+/* TIMER */
+
+.timer {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+}
+
+.countdown {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    font-size: 8rem;
+    font-weight: 300;   
+    color: #F5F5F4;
+
+    font-variant-numeric: tabular-nums;
+}
+
+.hours,
+.minutes,
+.colon {
+    display: inline-block;
+}
+
+/* Responsive adjustment */
+
+@media (max-width: 768px) {
+    .countdown {
+        font-size: 5rem;
+    }
+}
