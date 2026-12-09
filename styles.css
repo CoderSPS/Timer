@@ -11,8 +11,6 @@ body {
     font-family: "JetBrains Mono", monospace;
 }
 
-/* NAVBAR */
-
 .nav {
     position: fixed;
     top: 0;
@@ -20,7 +18,6 @@ body {
     width: 100%;
     padding: 1rem 2rem;
 }
-
 .nav-list {
     display: flex;
     align-items: center;
@@ -47,8 +44,6 @@ button {
     justify-content: center;
 }
 
-/* White inline SVG icons */
-
 .nav svg,
 .nav svg path {
     fill: currentColor;
@@ -58,15 +53,11 @@ button {
     color: white;
 }
 
-/* White Base64 SVG images */
-
 .nav img {
     width: 25px;
     height: 25px;
     filter: brightness(0) invert(1);
 }
-
-/* TIMER */
 
 .timer {
     position: absolute;
@@ -92,9 +83,6 @@ button {
 .colon {
     display: inline-block;
 }
-
-/* Responsive adjustment */
-
 @media (max-width: 768px) {
     .countdown {
         font-size: 5rem;
