@@ -229,35 +229,47 @@ const optLoop = document.getElementById("opt-loop");
 const optDefaultMins = document.getElementById("opt-default-minutes");
 
 function openSettings() {
-    if (timerInterval !== null) {
-        settingsBackdrop.classList.remove("hidden");
-    }
-
-    function closeSettings() {
-        settingsBackdrop.classList.add("hidden");
-    }
-
-    settingsButton.addEventListener("click", (e) => {
-        e.stopPropagation();
-        openSettings();
-    });
-
-    settingsClose.addEventListener("click", (e) => {
-        e.stopPropagation();
-        closeSettings();
-    });
-
-    settingsPanel.addEventListener("click", (e) => e.stopPropagation());
-
-    document.addEventListener("keydown", (e) => {
-        if (e.key === "Escape" && !settingsBackdrop.classList.contains("hidden")) {
-            closeSettings();
-        }
-    }};
-
-    optBlink.addEventListener("change", () => {
-        document.body.classList.toggle("blink-colon", optBlink.checked);
-    });
-
-    optDefaultMins.addEventListener("change", () => {
+    if (timerInterval !== null) return; // Don't open while timer is running
+    settingsBackdrop.classList.remove("hidden");
 }
+
+function closeSettings() {
+    settingsBackdrop.classList.add("hidden");
+}
+
+settingsButton.addEventListener("click", (e) => {
+    e.stopPropagation();
+    openSettings();
+});
+
+settingsClose.addEventListener("click", (e) => {
+    e.stopPropagation();
+    closeSettings();
+});
+
+settingsBackdrop.addEventListener("click", (e) => {
+    e.stopPropagation();
+    if (e.target === settingsBackdrop) closeSettings();
+});
+
+settingsPanel.addEventListener("click", (e) => e.stopPropagation());
+
+document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && !settingsBackdrop.classList.contains("hidden")) {
+        closeSettings();
+    }
+});
+
+optBlink.addEventListener("change", () => {
+    document.body.classList.toggle("blink-colon", optBlink.checked);
+});
+
+optDefaultMins.addEventListener("change", () => {
+    const mins = Math.max(1, parseInt(optDefaultMins.value, 10) || 5);
+    optDefaultMins.value = mins;
+    defaultseconds = mins * 60;
+    if (timerInterval === null) {
+        remainingSeconds = defaultseconds;
+        updateDisplay();
+    }
+});

@@ -293,7 +293,7 @@ body.light-mode .hours-button.hover {
     font-size: 0.8rem;
 }
 
-.settings-row {
+.setting-row {
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -301,7 +301,7 @@ body.light-mode .hours-button.hover {
     cursor: pointer;
 }
 
-.settings-row input[type="number"] {
+.setting-row input[type="number"] {
     width: 4rem;
     background: #292524;
     color: #F5F5F4;
@@ -310,7 +310,7 @@ body.light-mode .hours-button.hover {
     text-align: center;
 }
 
-.settings-row input[type="checkbox"] {
+.setting-row input[type="checkbox"] {
     width: 1.1rem;
     height: 1.1rem;
     accent-color: #F5F5F4;
