@@ -220,3 +220,44 @@ function playCompletionChime() {
     });
 }
 
+const settingsButton = document.getElementById("settings-button");
+const settingsBackdrop = document.getElementById("settings-backdrop");
+const settingsPanel = document.getElementById("settings-panel");
+const settingsClose = document.getElementById("settings-close");
+const optBlink = document.getElementById("opt-blink");
+const optLoop = document.getElementById("opt-loop");
+const optDefaultMins = document.getElementById("opt-default-minutes");
+
+function openSettings() {
+    if (timerInterval !== null) {
+        settingsBackdrop.classList.remove("hidden");
+    }
+
+    function closeSettings() {
+        settingsBackdrop.classList.add("hidden");
+    }
+
+    settingsButton.addEventListener("click", (e) => {
+        e.stopPropagation();
+        openSettings();
+    });
+
+    settingsClose.addEventListener("click", (e) => {
+        e.stopPropagation();
+        closeSettings();
+    });
+
+    settingsPanel.addEventListener("click", (e) => e.stopPropagation());
+
+    document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape" && !settingsBackdrop.classList.contains("hidden")) {
+            closeSettings();
+        }
+    }};
+
+    optBlink.addEventListener("change", () => {
+        document.body.classList.toggle("blink-colon", optBlink.checked);
+    });
+
+    optDefaultMins.addEventListener("change", () => {
+}
