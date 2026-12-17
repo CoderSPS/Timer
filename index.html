@@ -35,10 +35,10 @@
     </nav>
 
     <div class="timer">
+        <input type="text" class="focusInput" id="focusInput" placeholder="What are you focusing on?" maxlength="25 " autocomplete="off">
+
         <div class="countdown" id="countdown">
             <button type="button" class="hours-button" id="hours-button" title="add hours">+h</button>
-
-
             <input class="hours hidden" id="hours" type="text" maxlength="2" value="00">
             <span class="colon hidden" id="colon-hours">:</span>
             
@@ -49,7 +49,7 @@
         
         <p class="info">Click digits to edit | Click anywhere to start</p>
 
-            <div class="controls">
+            <div class="controls">  
                 <button class="start" id="start-button">Start</button>
                 <button class="reset" id="reset-button">Reset</button>
             </div>  
@@ -62,19 +62,15 @@
                 <span>Customize</span>
                 <button type="button" class="settings-close" id="settings-close" aria-label="Close">X</button>
             </div>
-        
-
             <div class="settings-content">
                 <label class="setting-row">
                     <span>Blink Colon</span>
                     <input type="checkbox" id="opt-blink">
                 </label>
-
                 <label class="setting-row">
                     <span>Auto Repeat</span>
                     <input type="checkbox" id="opt-loop">
                 </label>
-
                 <label class="setting-row">
                     <span>Default Minutes</span>
                     <input type="number" id="opt-default-minutes" min="0" max="59" value="0">
