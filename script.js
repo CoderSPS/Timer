@@ -312,6 +312,7 @@
         document.body.classList.toggle("blink-colon", optBlink.checked);
 
         optLoop.checked = Boolean(settings.autoLoop);
+        document.body.classList.toggle("auto-loop", optLoop.checked);
 
         if (settings.defaultMins >=1) {
             optDefaultMins.value = settings.defaultMins;
@@ -333,36 +334,4 @@
 
     loadSettings();
 
-    const focusInput = document.getElementById("focusInput");
-    focusInput.addEventListener("keydown", (e) => {
-        if (e.key === "Enter") {
-            focusInput.blur();
-            startButton.click();
-        }
-    });
-
-    function applyUrlPreset() {
-        const params = new URLSearchParams(window.location.search);
-        const t = params.get("t");
-        if (!t) return;
-        const match = t.trim().toLowerCase().match(/^(?:(\d+)h)?(?:(\d+)m)?(?:(\d+)s)?$/);
-        if (!match || (!match[1] && !match[2])) return;
-
-        const hrs = parseInt(match[1] || "0", 10);
-        const mins = parseInt(match[2] || "0", 10);
-        const totalSecs = hrs * 3600 + mins * 60;
-
-        if (totalSecs > 0) {
-            defaultseconds = totalSecs;
-            remainingSeconds = defaultseconds;
-            if (defaultseconds >= 3600) {
-                showHours = true;
-                hours.classList.remove("hidden");
-                colonHours.classList.remove("hidden");
-                hoursButton.textContent = "-h";
-            }
-            updateDisplay();
-        }
-}
-
-applyUrlPreset();
+  
