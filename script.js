@@ -84,6 +84,8 @@
         hours.disabled = true;
         minutes.disabled = true;
         seconds.disabled = true;
+
+        spotifyPlay();
     });
 
     function pauseTimer() {
@@ -94,6 +96,8 @@
         hours.disabled = false;
         minutes.disabled = false;
         seconds.disabled = false;
+
+        spotifyPause();
     }
 
     resetButton.addEventListener("click", () => {
@@ -111,6 +115,7 @@
             hoursButton.textContent = "-h";
         }
 
+        spotifyNext();
         updateDisplay();
     });
 
@@ -445,3 +450,37 @@ SpotifyConnectButton.addEventListener("click", () => {
 
 async function spotifyPlay() {
     const token = localStorage.getItem("spotify_access_token");
+    if (!token) return;
+    await fetch("https://api.spotify.com/v1/me/player/play", {
+        method: "PUT",
+        headers: {
+            "Authorization": `Bearer ${token}`
+        }
+    }).catch(err => {});
+}
+
+async function spotifyPause() {
+    const token = localStorage.getItem("spotify_access_token");
+    if (!token) return;
+    await fetch("https://api.spotify.com/v1/me/player/pause", {
+        method: "PUT",
+        headers: { Authorization: `Bearer ${token}` }
+    }).catch(err => {});
+}
+
+async function spotifyNext() {
+    const token = localStorage.getItem("spotify_access_token");
+    if (!token) return;
+    await fetch("https://api.spotify.com/v1/me/player/next", {
+        method: "POST",
+        headers: { Authorization: `Bearer ${token}` }
+    }).catch(err => {});
+}
+
+const urlParams = new URLSearchParams(window.location.search);
+const spotifyCode = urlParams.get("code");
+if (spotifyCode) {
+    exchangeSpotifyCode(spotifyCode);
+} else {
+    updateSpotifyConnectButton();
+}
