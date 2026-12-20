@@ -71,9 +71,9 @@
                 timerInterval = null;
                 document.body.classList.remove("running");
 
-                hours.disabled = "false";
-                minutes.disabled = "false";
-                seconds.disabled = "false";
+                hours.disabled = false;
+                minutes.disabled = false;
+                seconds.disabled = false;
 
                 playCompletionChime();
             }
@@ -200,7 +200,7 @@
             audioCTX = new AudioContext();
         }
 
-        if (!audioCTX.state === "suspended") {
+        if (audioCTX.state === "suspended") {
             audioCTX.resume();
         }
 
@@ -212,10 +212,10 @@
         const gain = audioCTX.createGain();
         
         osc.type = "sine";
-        const StartTime = now + i * 0.3;
-        osc.frequency.setValueAtTime(freq, StartTime);
+        const startTime = now + i * 0.3;
+        osc.frequency.setValueAtTime(freq, startTime);
 
-        gain.gain.setValueAtTime(0.0001, StartTime);
+        gain.gain.setValueAtTime(0.0001, startTime);
         gain.gain.exponentialRampToValueAtTime(0.1, startTime + 0.05);
         gain.gain.exponentialRampToValueAtTime(0.0001, startTime + 2.5);
 
@@ -353,7 +353,7 @@
 const SPOTIFY_CLIENT_ID = "c8325cc529074125b6f31de2f455e4e8";
 const SPOTIFY_REDIRECT_URI = window.location.origin + window.location.pathname;
 const SPOTIFY_SCOPES = "user-read-playback-state user-modify-playback-state";
-const spotifyConnectButton = document.getElementById("spotify-connect");
+const spotifyConnectButton = document.getElementById("spotify-connect-button");
 
 function generateRandomString(length) {
     const possible = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789";
@@ -425,18 +425,7 @@ async function exchangeSpotifyCode(code) {
     }
 }
 
-function updateSpotifyConnectButton() {
-    const Token = localStorage.getItem("spotify_access_token");
-    if (Token) {
-        spotifyConnectButton.textContent = "Spotify Connected";
-        spotifyConnectButton.classList.add("connected");
-    } else {
-        spotifyConnectButton.textContent = "Connect to Spotify";
-        spotifyConnectButton.classList.remove("connected");
-    }
-}
-
-SpotifyConnectButton.addEventListener("click", () => {
+spotifyConnectButton.addEventListener("click", (e) => {
     e.stopPropagation();
     const token = localStorage.getItem("spotify_access_token");
     if (token) {
