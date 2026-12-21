@@ -328,9 +328,9 @@
         }
     }
 
-const DEFAULT_SPOTIFY_URL = "https://open.spotify.com/playlist/37i9dQZF1DXcBWIGoYBM5M"; 
-const optSpotify = document.getElementById("opt-spotify-url");
-const spotifyPlayer = document.getElementById("spotify-embed");
+const DEFAULT_SPOTIFY_URL = "https://open.spotify.com/playlist/37i9dQZF1DX0Yxoavh5qJV"; 
+const optSpotify = document.getElementById("opt-spotify");
+const spotifyPlayer = document.getElementById("spotify-player");
 const spotifyFrame = document.getElementById("spotify-iframe");
 const spotifyClose = document.getElementById("spotify-close");
 
