@@ -374,3 +374,13 @@ if (savedSpotify) {
     optSpotify.value = DEFAULT_SPOTIFY_URL;
     applySpotifyUrl(DEFAULT_SPOTIFY_URL);
 }
+
+document.addEventListener("keydown", (e) => {
+    if (e.key .toLowerCase() === "f" && document.activeElement.tagName !== "INPUT") {
+        if (!document.fullscreenElement) {
+            document.defaultView.documentElement.requestFullscreen().catch(() => {});
+        } else {
+            document.exitFullscreen().catch(() => {});
+        }
+    }
+});
