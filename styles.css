@@ -387,31 +387,43 @@ body.light-mode input::selection {
     background: rgba(28, 25, 23, 0.15);
 }
 
-
-.spotify-button {
-    font-family: "JetBrains Mono", monospace;
+.spotify-row input[type="text"] {
+    width: 9.5rem;
+    background: #292524;
+    color: #F5F5F4;
+    border-radius: 0.5rem;
+    padding: 0.35rem 0.6rem;
     font-size: 0.7rem;
-    padding: 0.35rem 0.8rem;
+    text-align: left;
+}
+
+.spotify-player {
+    position: fixed;
+    bottom: 1.5rem;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 90%;
+    max-width: 24rem;
+    z-index: 30;
+    transition: opacity 0.4s ease;
+}
+
+.spotify-close {
+    position: absolute;
+    top: -0.6rem;
+    right: -0.6rem;
+    width: 1.5rem;
+    height: 1.5rem;
     border-radius: 9999px;
     background: #292524;
-    color: #f5f5f4;
-    transition: opacity 0.2s ease, background-color 0.2s ease;
+    color: #ABA29E;
+    font-size: 0.65rem;
+    border: 1px solid #44403C;
+    transition: color 0.2s ease, opacity 0.4s ease;
 }
 
-.spotify-button:hover {
-    opacity: 0.85;
+.spotify-close:hover {
+    color: #F5F5F4;
 }
 
-.spotify-button.connected {
-    opacity: 0.75;
-}
-
-body.light-mode .spotify-button {
-    background: #E7E5E4;
-    color: #1C1917;
-}
-
-body.light-mode .spotify-button.connected {
-    background: #1DB954;
-    color: #FFFFFF;
-}
+body.running

@@ -84,8 +84,6 @@
         hours.disabled = true;
         minutes.disabled = true;
         seconds.disabled = true;
-
-        spotifyPlay();
     });
 
     function pauseTimer() {
@@ -96,8 +94,6 @@
         hours.disabled = false;
         minutes.disabled = false;
         seconds.disabled = false;
-
-        spotifyPause();
     }
 
     resetButton.addEventListener("click", () => {
@@ -115,7 +111,6 @@
             hoursButton.textContent = "-h";
         }
 
-        spotifyNext();
         updateDisplay();
     });
 
@@ -333,143 +328,3 @@
         }
     }
 
-    function updateSpotifyConnectButton() {
-        const token = localStorage.getItem("spotify_access_token");
-        if (token) {
-            spotifyConnectButton.textContent = "Spotify Connected";
-            spotifyConnectButton.classList.add("connected");
-        } else {
-            spotifyConnectButton.textContent = "Connect to Spotify";
-            spotifyConnectButton.classList.remove("connected");
-        }
-    }
-
-    optLoop.addEventListener("change", ()   => {
-        saveSettings();
-    });
-
-    loadSettings();
-
-const SPOTIFY_CLIENT_ID = "c8325cc529074125b6f31de2f455e4e8";
-const SPOTIFY_REDIRECT_URI = window.location.origin + window.location.pathname;
-const SPOTIFY_SCOPES = "user-read-playback-state user-modify-playback-state";
-const spotifyConnectButton = document.getElementById("spotify-connect-button");
-
-function generateRandomString(length) {
-    const possible = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789";
-    const values = crypto.getRandomValues(new Uint8Array(length));
-    return values.reduce((acc, x) => acc + possible[x % possible.length], "");
-}
-
-async function sha256(plain) {
-    const encoder = new TextEncoder();
-    const data = encoder.encode(plain);
-    return window.crypto.subtle.digest("SHA-256", data);
-}     
-
-function base64Encode(input) {
-    return btoa(String.fromCharCode(...new Uint8Array(input)))
-    .replace(/=/g, "")
-    .replace(/\+/g, "-")
-    .replace(/\//g, "_");
-}
-
-async function startSpotifyAuth() {
-    const codeVerifier = generateRandomString(64);
-
-    localStorage.setItem("spotify_code_verifier", codeVerifier);
-    
-    const hashed = await sha256(codeVerifier);
-    const codeChallenge = base64Encode(hashed);
-
-    const authUrl = new URL("https://accounts.spotify.com/authorize");
-    authUrl.search = new URLSearchParams({
-        response_type: "code",
-        client_id: SPOTIFY_CLIENT_ID,
-        scope: SPOTIFY_SCOPES,
-        code_challenge_method: "S256",
-        code_challenge: codeChallenge,
-        redirect_uri: SPOTIFY_REDIRECT_URI
-    }).toString();
-
-    window.location.href = authUrl.toString();
-}
-
-async function exchangeSpotifyCode(code) {
-    const codeVerifier = localStorage.getItem("spotify_code_verifier");
-    if (!codeVerifier) {
-        throw new Error("No code verifier found");
-    }
-    const respons = await fetch("https://accounts.spotify.com/api/token", {
-        method: "POST",
-        headers: {
-            "Content-Type": "application/x-www-form-urlencoded"
-        },
-        body: new URLSearchParams({
-            client_id: SPOTIFY_CLIENT_ID,
-            grant_type: "authorization_code",
-            code: code,
-            redirect_uri: SPOTIFY_REDIRECT_URI,
-            code_verifier: codeVerifier
-        })
-    });
-
-    const data = await respons.json();
-    if (data.access_token) {
-        localStorage.setItem("spotify_access_token", data.access_token);
-        if (data.refresh_token) {
-            localStorage.setItem("spotify_refresh_token", data.refresh_token);
-        }
-        window.history.replaceState({}, document.title, SPOTIFY_REDIRECT_URI);
-        updateSpotifyConnectButton();
-    }
-}
-
-spotifyConnectButton.addEventListener("click", (e) => {
-    e.stopPropagation();
-    const token = localStorage.getItem("spotify_access_token");
-    if (token) {
-        localStorage.removeItem("spotify_access_token");
-        localStorage.removeItem("spotify_refresh_token");
-        updateSpotifyConnectButton();
-    } else {
-        startSpotifyAuth();
-    }
-});
-
-async function spotifyPlay() {
-    const token = localStorage.getItem("spotify_access_token");
-    if (!token) return;
-    await fetch("https://api.spotify.com/v1/me/player/play", {
-        method: "PUT",
-        headers: {
-            "Authorization": `Bearer ${token}`
-        }
-    }).catch(err => {});
-}
-
-async function spotifyPause() {
-    const token = localStorage.getItem("spotify_access_token");
-    if (!token) return;
-    await fetch("https://api.spotify.com/v1/me/player/pause", {
-        method: "PUT",
-        headers: { Authorization: `Bearer ${token}` }
-    }).catch(err => {});
-}
-
-async function spotifyNext() {
-    const token = localStorage.getItem("spotify_access_token");
-    if (!token) return;
-    await fetch("https://api.spotify.com/v1/me/player/next", {
-        method: "POST",
-        headers: { Authorization: `Bearer ${token}` }
-    }).catch(err => {});
-}
-
-const urlParams = new URLSearchParams(window.location.search);
-const spotifyCode = urlParams.get("code");
-if (spotifyCode) {
-    exchangeSpotifyCode(spotifyCode);
-} else {
-    updateSpotifyConnectButton();
-}
