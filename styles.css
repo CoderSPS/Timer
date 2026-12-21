@@ -439,7 +439,7 @@ body.running .spotify-close {
     pointer-events: none;
 }
 
-body.running .spotify-row input[type="text"] {
+body.light-mode .spotify-row input[type="text"] {
     background: #E7E5E4;
     color: #1C1917;
 }

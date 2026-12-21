@@ -329,8 +329,8 @@
     }
 
 const DEFAULT_SPOTIFY_URL = "https://open.spotify.com/playlist/37i9dQZF1DXcBWIGoYBM5M"; 
-const optSpotify = document.getElementById("opt-spotify");
-const spotifyPlayer = document.getElementById("spotify-player");
+const optSpotify = document.getElementById("opt-spotify-url");
+const spotifyPlayer = document.getElementById("spotify-embed");
 const spotifyFrame = document.getElementById("spotify-iframe");
 const spotifyClose = document.getElementById("spotify-close");
 
@@ -358,7 +358,7 @@ optSpotify.addEventListener("change", () => {
     localStorage.setItem("minimal-timer-spotify", url);
 });
 
-spotifyClose.addEventListener("click", () => {
+spotifyClose.addEventListener("click", (e) => {
     e.stopPropagation();
     spotifyFrame.src = "";
     spotifyPlayer.classList.add("hidden");
@@ -368,7 +368,7 @@ spotifyClose.addEventListener("click", () => {
 
 const savedSpotify = localStorage.getItem("minimal-timer-spotify");
 if (savedSpotify) {
-    optSpotify,value = savedSpotify;
+    optSpotify.value = savedSpotify;
     applySpotifyUrl(savedSpotify);
 } else if (savedSpotify === null) {
     optSpotify.value = DEFAULT_SPOTIFY_URL;
