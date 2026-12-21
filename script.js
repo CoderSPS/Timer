@@ -384,3 +384,94 @@ document.addEventListener("keydown", (e) => {
         }
     }
 });
+
+const pipButton = document.getElementById("pip-button");
+let pipWindow = null;
+
+function syncPipDisplay() {
+    if (!pipWindow || pipWindow.closed) return;
+    const pipTime = pipWindow.document.getElementById("pip-time");
+    if (!pipTime) return;
+    pipTime.textContent = showHours
+        ? `${hours.value}:${minutes.value}:${seconds.value}`
+        : `${minutes.value}:${seconds.value}`;
+}
+
+async function togglePipTimer() {
+    if (pipWindow && !pipWindow.closed) {
+        pipWindow.close();
+        pipWindow = null;
+        return;
+    }
+
+    if ("documentPictureInPicture" in window) {
+        try {
+            pipWindow = await window.documentPictureInPicture.requestWindow({
+                width: 240,
+                height: 110
+            });
+
+            const isLight = document.body.classList.contains("light-mode");
+            const bg = isLight ? "#FAFAF9" : "#0c0a09";
+            const fg = isLight ? "#1C1917" : "#f5f5f4";
+
+            pipWindow.document.body.style.cssText = `
+            margin: 0;
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: ${bg};
+            color: ${fg};
+            font-family: "JetBrains Mono", monospace;
+            font-size: 2.75rem;
+            font-weight: 200;
+            font-variant-numeric: tabular-nums;
+            cursor: pointer;
+            user-select: none;
+            `;
+
+            const display = pipWindow.document.createElement("div");
+            display.id = "pip-time";
+            pipWindow.document.body.appendChild(display);
+            syncPipDisplay();
+
+            pipWindow.document.body.addEventListener("click", () => {
+                if (timerInterval !== null) {
+                    pauseTimer();
+                } else {
+                    startButton.click();
+                }
+            });
+
+            const pipSyncInterval = setInterval(() => {
+                if (!pipWindow || pipWindow.closed) {
+                    clearInterval(pipSyncInterval);
+                    return;
+                }
+                syncPipDisplay();
+            }, 250);
+        } catch (error) {
+            console.error("Error creating Picture-in-Picture window:", error);
+        }
+    } else {
+        window.open(
+            window.location.href,
+            "MinimalTimerPopup",
+            "width=300,height=160,menubar=no,toolbar=no,location=no,status=no"
+        );
+    }
+}
+
+if (pipButton) {
+    pipButton.addEventListener("click", (e) => {
+        e.stopPropagation();
+        togglePipTimer();
+    });
+}
+
+document.addEventListnener("keydown", (e) => {
+    if (e.key.toLowerCase() === "p" && document.activeElement.tagName !== "INPUT") {
+        togglePipTimer();
+    }
+});
