@@ -328,3 +328,49 @@
         }
     }
 
+const DEFAULT_SPOTIFY_URL = "https://open.spotify.com/playlist/37i9dQZF1DXcBWIGoYBM5M"; 
+const optSpotify = document.getElementById("opt-spotify");
+const spotifyPlayer = document.getElementById("spotify-player");
+const spotifyFrame = document.getElementById("spotify-iframe");
+const spotifyClose = document.getElementById("spotify-close");
+
+function getSpotifyEmbedUrl(url) {
+    if (!url) return "";
+    const match = url.match(/open\.spotify\.com\/(playlist|album|track)\/([a-zA-Z0-9]+)/);
+    if (!match) return "";
+    return `https://open.spotify.com/embed/${match[1]}/${match[2]}?utm_source=generator&theme=0`;
+}
+
+function applySpotifyUrl(url) {
+    const embedUrl = getSpotifyEmbedUrl(url);
+    if (embedUrl) {
+        spotifyFrame.src = embedUrl;
+        spotifyPlayer.classList.remove("hidden");
+    } else {
+        spotifyFrame.src = "";
+        spotifyPlayer.classList.add("hidden");
+    }
+}
+
+optSpotify.addEventListener("change", () => {
+    const url = optSpotify.value.trim();
+    applySpotifyUrl(url);
+    localStorage.setItem("minimal-timer-spotify", url);
+});
+
+spotifyClose.addEventListener("click", () => {
+    e.stopPropagation();
+    spotifyFrame.src = "";
+    spotifyPlayer.classList.add("hidden");
+    optSpotify.value = "";
+    localStorage.setItem("minimal-timer-spotify", "");
+});
+
+const savedSpotify = localStorage.getItem("minimal-timer-spotify");
+if (savedSpotify) {
+    optSpotify,value = savedSpotify;
+    applySpotifyUrl(savedSpotify);
+} else if (savedSpotify === null) {
+    optSpotify.value = DEFAULT_SPOTIFY_URL;
+    applySpotifyUrl(DEFAULT_SPOTIFY_URL);
+}
