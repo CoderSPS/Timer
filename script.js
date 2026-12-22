@@ -35,7 +35,7 @@
     const startButton = document.getElementById("start-button");
     const resetButton = document.getElementById("reset-button");
 
-    let defaultseconds = 5 * 60
+    let defaultseconds = 5 * 60;
     let remainingSeconds = defaultseconds;
     let timerInterval = null;
 
@@ -56,10 +56,10 @@
             document.title = "Minimal Timer";
         }
     }
-
     updateDisplay();
 
     startButton.addEventListener("click", () => {
+        if (currentMode !== "timer") return;
         if (timerInterval !== null || remainingSeconds <= 0) return;
         
         timerInterval = setInterval(() => {
@@ -84,7 +84,7 @@
         hours.disabled = true;
         minutes.disabled = true;
         seconds.disabled = true;
-    });
+    }, true);
 
     function pauseTimer() {
         clearInterval(timerInterval);
@@ -153,7 +153,7 @@
     });
 
     document.addEventListener("keydown", (e) => {
-        if (e.code === "Space" && document.activeElement.tagName !== "INPUT") {
+        if (e.code === "Space" && document.activeElement.tagName !== "INPUT" && document.activeElement.tagName !== "TEXTAREA") {
             e.preventDefault();
             if (timerInterval !== null) {
                 pauseTimer(); 
@@ -293,7 +293,12 @@
         const saved = localStorage.getItem("minimal-timer-settings");
         if (!saved) return;
 
-        const settings = JSON.parse(saved);
+        let settings;
+        try {
+            settings = JSON.parse(saved);
+        } catch {
+            return;
+        }
 
         if (settings.lightMode) {
             document.body.classList.add("light-mode");
@@ -327,6 +332,8 @@
             updateDisplay();
         }
     }
+
+    loadSettings();
 
 const DEFAULT_SPOTIFY_URL = "https://open.spotify.com/playlist/37i9dQZF1DX0Yxoavh5qJV"; 
 const optSpotify = document.getElementById("opt-spotify");
@@ -470,8 +477,144 @@ if (pipButton) {
     });
 }
 
-document.addEventListnener("keydown", (e) => {
+document.addEventListener("keydown", (e) => {
     if (e.key.toLowerCase() === "p" && document.activeElement.tagName !== "INPUT") {
         togglePipTimer();
     }
 });
+
+let currentMode = "timer";
+const modeButtons = document.querySelectorAll(".mode-btn");
+const alarmPicker = document.getElementById("alarm-picker");
+const alarmTimeInput = document.getElementById("alarm-time");
+const alarmStatus = document.getElementById("alarm-status");
+
+let stopwatchStart = null;
+let stopwatchElapsed = 0;
+let stopwatchInterval = null;
+let alarmInterval = null;
+let alarmTarget = null;
+
+function formatHMS(totalSec) {
+    const h = Math.floor(totalSec / 3600);
+    const m = Math.floor((totalSec % 3600) / 60);
+    const s = totalSec % 60;
+    hours.value = String(h).padStart(2, "0");
+    minutes.value = String(m).padStart(2, "0");
+    seconds.value = String(s).padStart(2, "0");
+}
+
+function stopAllModes() {
+    clearInterval(timerInterval);
+    timerInterval = null;
+    clearInterval(stopwatchInterval);
+    stopwatchInterval = null;
+    clearInterval(alarmInterval);
+    alarmInterval = null;
+    document.body.classList.remove("running");
+    hours.disabled = false;
+    minutes.disabled = false;
+    seconds.disabled = false;
+}
+
+function switchMode(mode) {
+    stopAllModes();
+    currentMode = mode;
+
+    modeButtons.forEach((btn) => {
+        btn.classList.toggle("active", btn.dataset.mode === mode);
+    });
+
+    if (mode === "timer") {
+        alarmPicker.classList.add("hidden");
+        remainingSeconds = defaultseconds;
+        updateDisplay();
+    } else if (mode === "stopwatch") {
+        alarmPicker.classList.add("hidden");
+        stopwatchElapsed = 0;
+        formatHMS(0);
+        hours.classList.remove("hidden");
+        colonHours.classList.remove("hidden");
+    } else if (mode === "alarm") {
+        alarmPicker.classList.remove("hidden");
+        alarmStatus.textContent = alarmTarget ? `Alarm set for ${alarmTarget}` : "Pick a Time";
+        const now = new Date();
+        formatHMS(now.getHours() * 3600 + now.getMinutes() * 60 + now.getSeconds());
+        hours.classList.remove("hidden");
+        colonHours.classList.remove("hidden");
+    }
+}
+
+modeButtons.forEach((btn) => {
+    btn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        switchMode(btn.dataset.mode);
+    });
+});
+
+startButton.addEventListener("click", (e) => {
+    if (currentMode === "timer") return;
+
+    e.stopImmediatePropagation();
+
+    if (currentMode === "stopwatch") {
+        if (stopwatchInterval) {
+            stopwatchElapsed += Date.now() - stopwatchStart;
+            clearInterval(stopwatchInterval);
+            stopwatchInterval = null;
+            document.body.classList.remove("running");
+        } else {
+            stopwatchStart = Date.now();
+            document.body.classList.add("running");
+            hours.disabled = true;
+            minutes.disabled = true;
+            seconds.disabled = true;
+            stopwatchInterval = setInterval(() => {
+                const totalSec = Math.floor((stopwatchElapsed + Date.now() - stopwatchStart) / 1000);
+                formatHMS(totalSec);
+            }, 250);
+        }
+    }
+
+    if (currentMode === "alarm") {
+        if (!alarmTimeInput.value) {
+            alarmStatus.textContent = "pick a time first";
+            return;
+        }
+        alarmTarget = alarmTimeInput.value;
+        alarmStatus.textContent = `alarm set for ${alarmTarget}`;
+        document.body.classList.add("running");
+
+        clearInterval(alarmInterval);
+        alarmInterval = setInterval(() => {
+            const now = new Date();
+            const hh = String(now.getHours()).padStart(2, "0");
+            const mm = String(now.getMinutes()).padStart(2, "0");
+            formatHMS(now.getHours() * 3600 + now.getMinutes() * 60 + now.getSeconds());
+
+            if (`${hh}:${mm}` === alarmTarget && now.getSeconds() === 0) {
+                clearInterval(alarmInterval);
+                alarmInterval = null;
+                document.body.classList.remove("running");
+                alarmStatus.textContent = "time's up";
+                if (typeof playCompletionChime === "function") {
+                    playCompletionChime();
+                }
+            }
+        }, 500);
+    }
+}, true);
+
+resetButton.addEventListener("click", (e) => {
+    if (currentMode === "timer") return;
+    e.stopImmediatePropagation();
+    stopAllModes();
+
+    if (currentMode === "stopwatch") {
+        stopwatchElapsed = 0;
+        formatHMS(0);
+    } else if (currentMode === "alarm") {
+        alarmTarget = null;
+        alarmStatus.textContent = "pick a time";
+    }
+}, true);

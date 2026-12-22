@@ -36,10 +36,16 @@
                     <img width="48" height="48" src="https://img.icons8.com/parakeet-line/48/open-in-popup.png" alt="open-in-popup"/>
                 </button>
             </li>
+        </ul>
     </nav>
 
 
     <div class="timer">
+        <div class="mode-switcher">
+            <button type="button" class="mode-btn active" data-mode="timer">Timer</button>
+            <button type="button" class="mode-btn" data-mode="stopwatch">Stopwatch</button>
+            <button type="button" class="mode-btn" data-mode="alarm">Alarm</button>
+        </div>
 
         <div class="countdown" id="countdown">
             <button type="button" class="hours-button" id="hours-button" title="add hours">+h</button>
@@ -50,14 +56,18 @@
             <span class="colon">:</span>
             <input class="seconds" id="seconds" type="text" maxlength="2" value="00">  
         </div>
+
+        <div class="alarm-picker hidden" id="alarm-picker">
+            <input type="time" id="alarm-time" aria-label="Alarm time">
+            <span class="alarm-status" id="alarm-status"></span>
+        </div>
         
         <p class="info">Click digits to edit | Click anywhere to start</p>
 
             <div class="controls">  
                 <button class="start" id="start-button">Start</button>
                 <button class="reset" id="reset-button">Reset</button>
-            </div>  
-        </p>
+            </div> 
     </div>
 
     <div class="settings-backdrop hidden" id="settings-backdrop">

@@ -455,5 +455,82 @@ body.light-mode .spotify-close {
     border-color: #D6D3D1;
 }
 
+.mode-switcher {
+    display: flex;
+    justify-content: center;
+    gap: 0.25rem;
+    margin-bottom: 1.5rem;
+    transition: opacity 0.4s ease;
+}
 
+.mode-btn {
+    font-family: "JetBrains Mono", monospace;
+    font-size: 0.7rem;
+    letter-spacing: 0.08em;
+    color: #78716C;
+    padding: 0.3rem 0.75rem;
+    border-radius: 9999px;
+    transition: color 0.2s ease, background-color 0.2s ease;
+}
 
+.mode-btn:hover {
+    color: #F5F5F4;
+}
+
+.mode-btn.active {
+    color: #F5F5F4;
+    background-color: rgba(245, 245, 244, 0.08);
+}
+
+body.running .mode-switcher {
+    opacity: 0;
+    pointer-events: none;
+}
+
+body.light-mode .mode-btn-active,
+body.light-mode .mode-btn:hover {
+    color:#1C1917;
+}
+
+body.light-mode .mode-btn.active {
+    background-color: rgba(28, 25, 23, 0.08);
+}
+
+.alarm-picker {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.5rem;
+    margin-bottom: 1rem;
+    transition: opacity 0.4s ease;
+}
+
+.alarm-picker input[type="time"] {
+    width: auto;
+    font-family: "JetBrains Mono", monospace;
+    font-size: 1rem;
+    color: #F5F5F4;
+    background: rgba(245, 245, 244, 0.06);
+    border: 1px solid #292524;
+    border-radius: 0.75rem;
+    padding: 0.4rem 0.75rem;
+    color-scheme: dark;
+}
+
+.alarm-status {
+    font-size: 0.7rem;
+    color: #78716C;
+    letter-spacing: 0.04em;
+}
+
+body.light-mode .alarm-pick input[type="time"] {
+    color: #1C1917;
+    background: rgba(28, 25, 23, 0.05);
+    border-color: #E7E5E4;
+    color-scheme: light;
+}
+
+body.running .alarm-picker {
+    opacity: 0;
+    pointer-events: none;
+}
