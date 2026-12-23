@@ -115,6 +115,7 @@
     });
 
     function setTimerFromInput() {
+        if   (currentMode !== "timer") return;
         const hrs = Math.max(0, parseInt(hours.value) || 0);
         const mins = Math.max(0, parseInt(minutes.value) || 0);
         const secs = Math.max(0, parseInt(seconds.value) || 0);
@@ -383,9 +384,9 @@ if (savedSpotify) {
 }
 
 document.addEventListener("keydown", (e) => {
-    if (e.key .toLowerCase() === "f" && document.activeElement.tagName !== "INPUT") {
+    if (e.key.toLowerCase() === "f" && document.activeElement.tagName !== "INPUT") {
         if (!document.fullscreenElement) {
-            document.defaultView.documentElement.requestFullscreen().catch(() => {});
+            document.documentElement.requestFullscreen();
         } else {
             document.exitFullscreen().catch(() => {});
         }
@@ -504,6 +505,22 @@ function formatHMS(totalSec) {
     seconds.value = String(s).padStart(2, "0");
 }
 
+function formatAlarmTime(date) {
+    const h12 = date.getHours() % 12 || 12;
+    const m = date.getMinutes();
+    hours.value = String(h12).padStart(2, "0");
+    minutes.value = String(m).padStart(2, "0");
+}
+
+function formatAlarmLabel(hhmm) {
+    const [hstr, mStr] = hhmm.split(":");
+    const h = parseInt(hstr, 10);
+    const suffix = h >= 12 ? "PM" : "AM";
+    const h12 = h % 12 || 12;
+    const m = parseInt(mStr, 10);
+    return `${h12}:${mStr} ${suffix}`;
+}
+
 function stopAllModes() {
     clearInterval(timerInterval);
     timerInterval = null;
@@ -527,21 +544,39 @@ function switchMode(mode) {
 
     if (mode === "timer") {
         alarmPicker.classList.add("hidden");
-        remainingSeconds = defaultseconds;
+        hoursButton.classList.remove("hidden");
+        hours.classList.toggle("hidden", !showHours);
+        colonHours.classList.toggle("hidden", !showHours);
+        hours.readOnly = false;
+        minutes.readOnly = false;
+        seconds.readOnly = false;
+        seconds.classList.remove("hidden");
+        seconds.previousElementSibling.classList.remove("hidden");
         updateDisplay();
     } else if (mode === "stopwatch") {
         alarmPicker.classList.add("hidden");
-        stopwatchElapsed = 0;
-        formatHMS(0);
+        hoursButton.classList.add("hidden");
         hours.classList.remove("hidden");
         colonHours.classList.remove("hidden");
+        hours.readOnly = true;
+        minutes.readOnly = true;
+        seconds.readOnly = true;
+        seconds.classList.remove("hidden");
+        formatHMS(Math.floor(stopwatchElapsed / 1000));
     } else if (mode === "alarm") {
         alarmPicker.classList.remove("hidden");
-        alarmStatus.textContent = alarmTarget ? `Alarm set for ${alarmTarget}` : "Pick a Time";
-        const now = new Date();
-        formatHMS(now.getHours() * 3600 + now.getMinutes() * 60 + now.getSeconds());
+        hoursButton.classList.add("hidden");
         hours.classList.remove("hidden");
         colonHours.classList.remove("hidden");
+        hours.readOnly = true;
+        minutes.readOnly = true;
+        seconds.readOnly = true;
+        seconds.classList.add("hidden");
+        seconds.previousElementSibling.classList.add("hidden");
+        alarmStatus.textContent = alarmTarget
+            ? `alarm set for ${formatAlarmLabel(alarmTarget)}`
+            : "pick a time";
+        formatAlarmTime(new Date());
     }
 }
 
@@ -578,19 +613,19 @@ startButton.addEventListener("click", (e) => {
 
     if (currentMode === "alarm") {
         if (!alarmTimeInput.value) {
-            alarmStatus.textContent = "pick a time first";
+            alarmStatus.textContent = "Alarm set for ${formatAlarmLabel(alarmTarget)}";
             return;
         }
         alarmTarget = alarmTimeInput.value;
         alarmStatus.textContent = `alarm set for ${alarmTarget}`;
-        document.body.classList.add("running");
+        document.body.classList.add("running"); 
 
         clearInterval(alarmInterval);
         alarmInterval = setInterval(() => {
             const now = new Date();
             const hh = String(now.getHours()).padStart(2, "0");
             const mm = String(now.getMinutes()).padStart(2, "0");
-            formatHMS(now.getHours() * 3600 + now.getMinutes() * 60 + now.getSeconds());
+            formatAlarmTime(now);
 
             if (`${hh}:${mm}` === alarmTarget && now.getSeconds() === 0) {
                 clearInterval(alarmInterval);

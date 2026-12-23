@@ -61,8 +61,6 @@
             <input type="time" id="alarm-time" aria-label="Alarm time">
             <span class="alarm-status" id="alarm-status"></span>
         </div>
-        
-        <p class="info">Click digits to edit | Click anywhere to start</p>
 
             <div class="controls">  
                 <button class="start" id="start-button">Start</button>
@@ -100,6 +98,21 @@
     <div class="spotify-player hidden" id="spotify-player">
         <button type="button" class="spotify-close" id="spotify-close" aria-label="Close">X</button>
         <iframe id="spotify-iframe" style="border-radius:12px" src="" width="100%" height="80" frameBorder="0" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"></iframe>
+    </div>
+
+    <div id="help-widget">
+        <div id="help-popover" class="hidden" roles="dialog" aria-label="Controls and shortcuts">
+            <p class="help-title">Controls</p>
+            <ul class="help-list">
+                <li><span>Start / Pause</span><kbd>Space</kbd></li>
+                <li><span>Click Anywhere</span><kbd>Toggle</kbd></li>
+                <li><span>Edit Time</span><kbd>Click Digits</kbd></li>
+                <li><span>Fullscreen</span><kbd>F</kbd></li>
+                <li><span>Pop-Out</span><kbd>P or Top-Right Pop-Out Button</kbd></li>
+                <li><span>Close Menu</span><kbd>Esc</kbd></li>
+                <li><span>Change Spotify Playlist In Settings</span></li>
+            </ul>   
+        </div>
     </div>
 
     <script src="script.js"></script>
